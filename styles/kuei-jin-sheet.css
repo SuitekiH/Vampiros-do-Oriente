@@ -790,3 +790,39 @@
   font-style: italic;
 }
 .vdo-power-title { flex-wrap: wrap; }
+
+.vdo-roll-btn {
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  border-radius: 3px;
+}
+
+.vdo-entry-row .vdo-roll-btn {
+  background: #f5ebd6;
+  color: #1c1714;
+  border: 1px solid #6b4e2b;
+  padding: 0.2rem 0.5rem;
+  font-weight: bold;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.vdo-roll-btn.is-selected,
+.vdo-trait-row .vdo-roll-btn.is-selected,
+.vdo-chi-pool-box .vdo-roll-btn.is-selected,
+.vdo-abilities-left .vdo-trait-row .vdo-roll-btn.is-selected,
+.vdo-entry-row .vdo-roll-btn.is-selected {
+  color: #0b4f9c;
+  background: rgba(37, 99, 235, 0.16);
+  border-color: #2563eb;
+  border-bottom-color: #2563eb;
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.78), 0 0 2px rgba(59, 130, 246, 0.95);
+}
+
+.vdo-roll-btn.is-selected:hover,
+.vdo-trait-row .vdo-roll-btn.is-selected:hover,
+.vdo-chi-pool-box .vdo-roll-btn.is-selected:hover,
+.vdo-entry-row .vdo-roll-btn.is-selected:hover {
+  color: #083d7a;
+  border-color: #1d4ed8;
+  border-bottom-color: #1d4ed8;
+}

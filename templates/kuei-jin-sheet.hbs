@@ -127,11 +127,11 @@
 
           <div class="vdo-sub-ribbon">HUN / P’O / CHI DEMONÍACO</div>
           <div class="vdo-trait-row">
-            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Hun" data-value="{{vdo.dharma.hun}}">HUN</button>
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Hun" data-value="{{vdo.dharma.hun}}" data-direct-roll="true">HUN</button>
             <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.hun" value="{{vdo.dharma.hun}}" />
           </div>
           <div class="vdo-trait-row">
-            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="P’o" data-value="{{vdo.dharma.po}}">P’O</button>
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="P’o" data-value="{{vdo.dharma.po}}" data-direct-roll="true">P’O</button>
             <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.po" value="{{vdo.dharma.po}}" />
           </div>
           <div class="vdo-trait-row">
@@ -141,9 +141,9 @@
 
           <div class="vdo-sub-ribbon">FORÇA DE VONTADE</div>
           <div class="vdo-trait-row">
-            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Força de Vontade (Perm.)" data-value="{{vdo.dharma.willpower}}">PERM.</button>
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Força de Vontade (Perm.)" data-value="{{vdo.dharma.willpower}}" data-direct-roll="true">PERM.</button>
             <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.willpower" value="{{vdo.dharma.willpower}}" />
-            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Força de Vontade (Temp.)" data-value="{{vdo.dharma.willpowerCurrent}}">TEMP.</button>
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Força de Vontade (Temp.)" data-value="{{vdo.dharma.willpowerCurrent}}" data-direct-roll="true">TEMP.</button>
             <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.willpowerCurrent" value="{{vdo.dharma.willpowerCurrent}}" />
           </div>
 
@@ -161,7 +161,7 @@
 
         <div class="vdo-yinyang-column">
           <div class="vdo-chi-pool-box">
-            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Yin" data-value="{{vdo.dharma.yin}}">YIN</button>
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Yin" data-value="{{vdo.dharma.yin}}" data-direct-roll="true">YIN</button>
             <input type="number" min="0" max="20" name="flags.vampiros-do-oriente.data.dharma.yin" value="{{vdo.dharma.yin}}" />
           </div>
 
@@ -181,7 +181,7 @@
           </div>
 
           <div class="vdo-chi-pool-box">
-            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Yang" data-value="{{vdo.dharma.yang}}">YANG</button>
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Yang" data-value="{{vdo.dharma.yang}}" data-direct-roll="true">YANG</button>
             <input type="number" min="0" max="20" name="flags.vampiros-do-oriente.data.dharma.yang" value="{{vdo.dharma.yang}}" />
           </div>
         </div>
@@ -329,7 +329,7 @@
       {{#each vdo.backgrounds as |bg idx|}}
       <div class="vdo-entry-card">
         <div class="vdo-entry-row">
-          <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="{{bg.name}}" data-value="{{bg.rating}}">Selecionar</button>
+          <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-trait-key="bg-{{bg.id}}" data-label="{{bg.name}}" data-value="{{bg.rating}}">Selecionar</button>
           <input type="text" name="flags.vampiros-do-oriente.data.backgrounds.{{idx}}.name" value="{{bg.name}}" placeholder="Nome do Antecedente" />
           <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.backgrounds.{{idx}}.rating" value="{{bg.rating}}" />
           <button type="button" class="vdo-remove-btn" data-action="deleteEntry" data-list="backgrounds" data-id="{{bg.id}}" data-index="{{idx}}" title="Remover Antecedente">✕</button>

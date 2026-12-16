@@ -202,6 +202,21 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         await this.#handleDroppedItemOrCompendium(event);
       });
     }
+
+    this.#syncSelectedTraitHighlight();
+  }
+
+  #syncSelectedTraitHighlight() {
+    const firstTrait = this.#getMergedData().rollConfig?.firstTrait;
+    const rollButtons = this.element?.querySelectorAll?.(".vdo-roll-btn") ?? [];
+    for (const btn of rollButtons) {
+      const btnKey = btn.dataset.traitKey || btn.dataset.label;
+      const isSelected = Boolean(
+        firstTrait &&
+        (firstTrait.key ? btnKey === firstTrait.key : btn.dataset.label === firstTrait.label)
+      );
+      btn.classList.toggle("is-selected", isSelected);
+    }
   }
 
   async _onDrop(event) {
@@ -591,19 +606,26 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     };
   }
 
-  async #promptRollOptions({ title, firstLabel, firstValue, secondLabel, secondValue, defaultDiff = 6, defaultBonus = 0, data, healthSummary }) {
+  async #promptRollOptions({ title, firstLabel, firstValue, secondLabel = null, secondValue = 0, defaultDiff = 6, defaultBonus = 0, data, healthSummary }) {
     const safeDiff = Math.max(2, Math.min(10, Number(defaultDiff) || 6));
     const safeBonus = Number(defaultBonus) || 0;
     const imbalanced = this.#isImbalanced(data);
     const currentWp = Number(data.dharma?.willpowerCurrent ?? data.dharma?.willpower ?? 0);
-    const baseSum = Number(firstValue ?? 0) + Number(secondValue ?? 0);
+    const hasSecond = Boolean(secondLabel);
+    const baseSum = Number(firstValue ?? 0) + (hasSecond ? Number(secondValue ?? 0) : 0);
     const woundPenalty = healthSummary.effectivePenalty;
+
+    const traitSummaryHtml = hasSecond
+      ? `
+          <div><b>1ª Característica:</b> ${firstLabel} (${Number(firstValue ?? 0)})</div>
+          <div><b>2ª Característica:</b> ${secondLabel} (${Number(secondValue ?? 0)})</div>
+        `
+      : `<div><b>Característica:</b> ${firstLabel} (${Number(firstValue ?? 0)})</div>`;
 
     const content = `
       <form class="vdo-roll-options-form" style="display:flex;flex-direction:column;gap:0.55rem;">
         <div style="background:#f5ebd6;border:1px solid #8d7047;padding:0.45rem 0.6rem;border-radius:4px;">
-          <div><b>1ª Característica:</b> ${firstLabel} (${Number(firstValue ?? 0)})</div>
-          <div><b>2ª Característica:</b> ${secondLabel} (${Number(secondValue ?? 0)})</div>
+          ${traitSummaryHtml}
           <div style="margin-top:0.2rem;"><b>Parada Base:</b> ${baseSum} dado(s)</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
@@ -679,47 +701,68 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.#captureScroll();
     const label = target.dataset.label || "Característica";
     const rawValue = Number(target.dataset.value ?? 0);
+    const traitKey = target.dataset.traitKey || label;
+    const isDirectRoll = target.dataset.directRoll === "true";
     const data = this.#getMergedData();
+    const first = data.rollConfig?.firstTrait;
 
-    if (!data.rollConfig?.firstTrait) {
+    if (!first && !isDirectRoll) {
       await this.document.setFlag(MODULE_ID, "data.rollConfig.firstTrait", {
+        key: traitKey,
         label,
         value: rawValue
       });
       return;
     }
 
-    const first = data.rollConfig.firstTrait;
-    await this.document.setFlag(MODULE_ID, "data.rollConfig.firstTrait", null);
-
+    target.classList.add("is-selected");
     const healthSummary = this.#getHealthSummary(data);
-    const options = await this.#promptRollOptions({
-      title: `Rolagem: ${first.label} + ${label}`,
-      firstLabel: first.label,
-      firstValue: Number(first.value ?? 0),
-      secondLabel: label,
-      secondValue: rawValue,
-      defaultDiff: data.rollConfig?.difficulty ?? 6,
-      defaultBonus: data.rollConfig?.bonus ?? 0,
-      data,
-      healthSummary
-    });
+
+    let options = null;
+    try {
+      const promptPayload = first
+        ? {
+            title: `Rolagem: ${first.label} + ${label}`,
+            firstLabel: first.label,
+            firstValue: Number(first.value ?? 0),
+            secondLabel: label,
+            secondValue: rawValue
+          }
+        : {
+            title: `Rolagem: ${label}`,
+            firstLabel: label,
+            firstValue: rawValue
+          };
+
+      options = await this.#promptRollOptions({
+        ...promptPayload,
+        defaultDiff: data.rollConfig?.difficulty ?? 6,
+        defaultBonus: data.rollConfig?.bonus ?? 0,
+        data,
+        healthSummary
+      });
+    } finally {
+      target.classList.remove("is-selected");
+      if (first) {
+        await this.document.setFlag(MODULE_ID, "data.rollConfig.firstTrait", null);
+      }
+    }
 
     if (!options) return;
 
     const wpAutoSuccesses = await this.#consumeWillpower(data, options.wpSpend);
     const woundMod = options.woundPen ? healthSummary.effectivePenalty : 0;
-    const pool = Math.max(1, Number(first.value ?? 0) + rawValue + options.bonus + woundMod);
+    const basePool = first ? Number(first.value ?? 0) + rawValue : rawValue;
+    const pool = Math.max(1, basePool + options.bonus + woundMod);
 
-    const breakdownParts = [
-      `${first.label} (${Number(first.value ?? 0)})`,
-      `${label} (${rawValue})`
-    ];
+    const breakdownParts = first
+      ? [`${first.label} (${Number(first.value ?? 0)})`, `${label} (${rawValue})`]
+      : [`${label} (${rawValue})`];
     if (options.bonus) breakdownParts.push(`Bônus (${options.bonus})`);
     if (woundMod) breakdownParts.push(`Ferimentos (${woundMod})`);
 
     await this.#executeDicePool({
-      title: `${first.label} + ${label}`,
+      title: first ? `${first.label} + ${label}` : label,
       pool,
       difficulty: options.difficulty,
       specialty: options.specialty,
