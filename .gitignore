@@ -1,0 +1,29 @@
+# Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node / Build / Pacotes
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+*.zip
+*.tgz
+
+# Logs e configurações locais
+*.log
+.env
+.env.*
+foundryconfig.json

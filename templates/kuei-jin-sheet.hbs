@@ -1,0 +1,442 @@
+<section class="vdo-sheet-wrapper vdo-parchment">
+  <div class="vdo-top-chrome">
+    <nav class="vdo-tabs">
+      <button type="button" data-action="changeTab" data-tab="principal" data-active="{{eq vdo.activeTab "principal"}}">Página 1: Ficha</button>
+      <button type="button" data-action="changeTab" data-tab="disciplinas" data-active="{{eq vdo.activeTab "disciplinas"}}">Disciplinas</button>
+      <button type="button" data-action="changeTab" data-tab="combate" data-active="{{eq vdo.activeTab "combate"}}">Combate</button>
+      <button type="button" data-action="changeTab" data-tab="antecedentes" data-active="{{eq vdo.activeTab "antecedentes"}}">Antecedentes</button>
+      <button type="button" data-action="changeTab" data-tab="qualidades" data-active="{{eq vdo.activeTab "qualidades"}}">Qualidades &amp; Defeitos</button>
+      <button type="button" data-action="changeTab" data-tab="itens" data-active="{{eq vdo.activeTab "itens"}}">Página 2: Ritos &amp; Dharma</button>
+    </nav>
+
+    {{#if vdo.rollConfig.firstTrait}}
+    <div class="vdo-pending-bar">
+      <span>1ª característica selecionada: <b>{{vdo.rollConfig.firstTrait.label}} ({{vdo.rollConfig.firstTrait.value}})</b> — clique na 2ª característica para somar e abrir a rolagem.</span>
+      <button type="button" data-action="clearFirstTrait">Cancelar</button>
+    </div>
+    {{/if}}
+  </div>
+
+  <div class="vdo-scroll-body">
+    {{#if (eq vdo.activeTab "principal")}}
+    <div class="vdo-page-one">
+      <div class="vdo-brand-title">
+        <span class="vdo-brand-kicker">KUEI-JIN • QUARTA ERA</span>
+        <h1 class="vdo-logo-text">VAMPIROS DO ORIENTE</h1>
+      </div>
+
+      <div class="vdo-bio-banner">
+        <div class="vdo-bio-col">
+          <div class="vdo-line-field"><span>PERSONAGEM:</span><input type="text" name="name" value="{{actor.name}}" /></div>
+          <div class="vdo-line-field"><span>JOGADOR:</span><input type="text" name="flags.vampiros-do-oriente.data.bio.player" value="{{vdo.bio.player}}" /></div>
+          <div class="vdo-line-field"><span>CRÔNICA:</span><input type="text" name="flags.vampiros-do-oriente.data.bio.chronicle" value="{{vdo.bio.chronicle}}" /></div>
+        </div>
+        <div class="vdo-bio-col">
+          <div class="vdo-line-field"><span>NATUREZA WA:</span><input type="text" name="flags.vampiros-do-oriente.data.bio.natureWa" value="{{vdo.bio.natureWa}}" /></div>
+          <div class="vdo-line-field"><span>NATUREZA P’O:</span><input type="text" name="flags.vampiros-do-oriente.data.bio.naturePo" value="{{vdo.bio.naturePo}}" /></div>
+          <div class="vdo-line-field"><span>COMPORTAMENTO:</span><input type="text" name="flags.vampiros-do-oriente.data.bio.demeanor" value="{{vdo.bio.demeanor}}" /></div>
+        </div>
+        <div class="vdo-bio-col">
+          <div class="vdo-line-field"><span>WU:</span><input type="text" name="flags.vampiros-do-oriente.data.bio.wu" value="{{vdo.bio.wu}}" /></div>
+          <div class="vdo-line-field"><span>EQUILÍBRIO:</span><input type="text" name="flags.vampiros-do-oriente.data.bio.balance" value="{{vdo.bio.balance}}" /></div>
+          <div class="vdo-line-field"><span>DIREÇÃO:</span><input type="text" name="flags.vampiros-do-oriente.data.dharma.direction" value="{{vdo.dharma.direction}}" /></div>
+        </div>
+      </div>
+
+      <div class="vdo-ribbon-header"><span>ATRIBUTOS</span></div>
+      <div class="vdo-grid-3 vdo-framed-box">
+        <div>
+          <h3 class="vdo-sub-ribbon">FÍSICOS</h3>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Força" data-value="{{vdo.attributes.physical.strength}}">FORÇA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.physical.strength" value="{{vdo.attributes.physical.strength}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Destreza" data-value="{{vdo.attributes.physical.dexterity}}">DESTREZA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.physical.dexterity" value="{{vdo.attributes.physical.dexterity}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Vigor" data-value="{{vdo.attributes.physical.stamina}}">VIGOR</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.physical.stamina" value="{{vdo.attributes.physical.stamina}}" /></div>
+        </div>
+        <div>
+          <h3 class="vdo-sub-ribbon">SOCIAIS</h3>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Carisma" data-value="{{vdo.attributes.social.charisma}}">CARISMA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.social.charisma" value="{{vdo.attributes.social.charisma}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Manipulação" data-value="{{vdo.attributes.social.manipulation}}">MANIPULAÇÃO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.social.manipulation" value="{{vdo.attributes.social.manipulation}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Aparência" data-value="{{vdo.attributes.social.appearance}}">APARÊNCIA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.social.appearance" value="{{vdo.attributes.social.appearance}}" /></div>
+        </div>
+        <div>
+          <h3 class="vdo-sub-ribbon">MENTAIS</h3>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Percepção" data-value="{{vdo.attributes.mental.perception}}">PERCEPÇÃO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.mental.perception" value="{{vdo.attributes.mental.perception}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Inteligência" data-value="{{vdo.attributes.mental.intelligence}}">INTELIGÊNCIA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.mental.intelligence" value="{{vdo.attributes.mental.intelligence}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Raciocínio" data-value="{{vdo.attributes.mental.wits}}">RACIOCÍNIO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.attributes.mental.wits" value="{{vdo.attributes.mental.wits}}" /></div>
+        </div>
+      </div>
+
+      <div class="vdo-ribbon-header"><span>HABILIDADES</span></div>
+      <div class="vdo-grid-3 vdo-framed-box vdo-abilities-left">
+        <div>
+          <h3 class="vdo-sub-ribbon">TALENTOS</h3>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Prontidão" data-value="{{vdo.abilities.talents.alertness}}">PRONTIDÃO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.alertness" value="{{vdo.abilities.talents.alertness}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Esportes" data-value="{{vdo.abilities.talents.athletics}}">ESPORTES</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.athletics" value="{{vdo.abilities.talents.athletics}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Consciência" data-value="{{vdo.abilities.talents.awareness}}">CONSCIÊNCIA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.awareness" value="{{vdo.abilities.talents.awareness}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Briga" data-value="{{vdo.abilities.talents.brawl}}">BRIGA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.brawl" value="{{vdo.abilities.talents.brawl}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Esquiva" data-value="{{vdo.abilities.talents.dodge}}">ESQUIVA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.dodge" value="{{vdo.abilities.talents.dodge}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Empatia" data-value="{{vdo.abilities.talents.empathy}}">EMPATIA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.empathy" value="{{vdo.abilities.talents.empathy}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Expressão" data-value="{{vdo.abilities.talents.expression}}">EXPRESSÃO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.expression" value="{{vdo.abilities.talents.expression}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Intimidação" data-value="{{vdo.abilities.talents.intimidation}}">INTIMIDAÇÃO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.intimidation" value="{{vdo.abilities.talents.intimidation}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Liderança" data-value="{{vdo.abilities.talents.leadership}}">LIDERANÇA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.leadership" value="{{vdo.abilities.talents.leadership}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Manha" data-value="{{vdo.abilities.talents.streetwise}}">MANHA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.streetwise" value="{{vdo.abilities.talents.streetwise}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Lábia" data-value="{{vdo.abilities.talents.subterfuge}}">LÁBIA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.talents.subterfuge" value="{{vdo.abilities.talents.subterfuge}}" /></div>
+        </div>
+
+        <div>
+          <h3 class="vdo-sub-ribbon">PERÍCIAS</h3>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Empatia c/ Animais" data-value="{{vdo.abilities.skills.animalKen}}">EMPATIA ANIMAL</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.animalKen" value="{{vdo.abilities.skills.animalKen}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Ofícios" data-value="{{vdo.abilities.skills.crafts}}">OFÍCIOS</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.crafts" value="{{vdo.abilities.skills.crafts}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Condução" data-value="{{vdo.abilities.skills.drive}}">CONDUÇÃO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.drive" value="{{vdo.abilities.skills.drive}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Etiqueta" data-value="{{vdo.abilities.skills.etiquette}}">ETIQUETA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.etiquette" value="{{vdo.abilities.skills.etiquette}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Armas de Fogo" data-value="{{vdo.abilities.skills.firearms}}">ARMAS DE FOGO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.firearms" value="{{vdo.abilities.skills.firearms}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Artes Marciais" data-value="{{vdo.abilities.skills.martialArts}}">ARTES MARCIAIS</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.martialArts" value="{{vdo.abilities.skills.martialArts}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Armas Brancas" data-value="{{vdo.abilities.skills.melee}}">ARMAS BRANCAS</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.melee" value="{{vdo.abilities.skills.melee}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Performance" data-value="{{vdo.abilities.skills.performance}}">PERFORMANCE</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.performance" value="{{vdo.abilities.skills.performance}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Segurança" data-value="{{vdo.abilities.skills.security}}">SEGURANÇA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.security" value="{{vdo.abilities.skills.security}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Furtividade" data-value="{{vdo.abilities.skills.stealth}}">FURTIVIDADE</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.stealth" value="{{vdo.abilities.skills.stealth}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Sobrevivência" data-value="{{vdo.abilities.skills.survival}}">SOBREVIVÊNCIA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.skills.survival" value="{{vdo.abilities.skills.survival}}" /></div>
+        </div>
+
+        <div>
+          <h3 class="vdo-sub-ribbon">CONHECIMENTOS</h3>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Acadêmicos" data-value="{{vdo.abilities.knowledges.academics}}">ACADÊMICOS</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.academics" value="{{vdo.abilities.knowledges.academics}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Computador" data-value="{{vdo.abilities.knowledges.computer}}">COMPUTADOR</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.computer" value="{{vdo.abilities.knowledges.computer}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Finanças" data-value="{{vdo.abilities.knowledges.finance}}">FINANÇAS</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.finance" value="{{vdo.abilities.knowledges.finance}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Investigação" data-value="{{vdo.abilities.knowledges.investigation}}">INVESTIGAÇÃO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.investigation" value="{{vdo.abilities.knowledges.investigation}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Direito" data-value="{{vdo.abilities.knowledges.law}}">DIREITO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.law" value="{{vdo.abilities.knowledges.law}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Linguística" data-value="{{vdo.abilities.knowledges.linguistics}}">LINGUÍSTICA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.linguistics" value="{{vdo.abilities.knowledges.linguistics}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Medicina" data-value="{{vdo.abilities.knowledges.medicine}}">MEDICINA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.medicine" value="{{vdo.abilities.knowledges.medicine}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Ocultismo" data-value="{{vdo.abilities.knowledges.occult}}">OCULTISMO</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.occult" value="{{vdo.abilities.knowledges.occult}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Política" data-value="{{vdo.abilities.knowledges.politics}}">POLÍTICA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.politics" value="{{vdo.abilities.knowledges.politics}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Rituais" data-value="{{vdo.abilities.knowledges.rituals}}">RITUAIS</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.rituals" value="{{vdo.abilities.knowledges.rituals}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Ciência" data-value="{{vdo.abilities.knowledges.science}}">CIÊNCIA</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.science" value="{{vdo.abilities.knowledges.science}}" /></div>
+          <div class="vdo-trait-row"><button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Enigmas" data-value="{{vdo.abilities.knowledges.enigmas}}">ENIGMAS</button><input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.abilities.knowledges.enigmas" value="{{vdo.abilities.knowledges.enigmas}}" /></div>
+        </div>
+      </div>
+
+      <div class="vdo-ribbon-header"><span>VANTAGENS</span></div>
+      <div class="vdo-bottom-triad">
+        <div class="vdo-framed-box">
+          <div class="vdo-sub-ribbon">DARMA &amp; NÍVEL</div>
+          <div class="vdo-dharma-row">
+            <input type="text" class="vdo-dharma-input" name="flags.vampiros-do-oriente.data.dharma.name" value="{{vdo.dharma.name}}" placeholder="Caminho do Dharma" />
+            <label class="vdo-inline-level">Nível:
+              <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.level" value="{{vdo.dharma.level}}" />
+            </label>
+          </div>
+
+          <div class="vdo-sub-ribbon">HUN / P’O / CHI DEMONÍACO</div>
+          <div class="vdo-trait-row">
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Hun" data-value="{{vdo.dharma.hun}}">HUN</button>
+            <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.hun" value="{{vdo.dharma.hun}}" />
+          </div>
+          <div class="vdo-trait-row">
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="P’o" data-value="{{vdo.dharma.po}}">P’O</button>
+            <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.po" value="{{vdo.dharma.po}}" />
+          </div>
+          <div class="vdo-trait-row">
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Chi Demoníaco" data-value="{{vdo.dharma.demonChi}}">CHI DEMONÍACO</button>
+            <input type="number" min="0" max="20" name="flags.vampiros-do-oriente.data.dharma.demonChi" value="{{vdo.dharma.demonChi}}" />
+          </div>
+
+          <div class="vdo-sub-ribbon">FORÇA DE VONTADE</div>
+          <div class="vdo-trait-row">
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Força de Vontade (Perm.)" data-value="{{vdo.dharma.willpower}}">PERM.</button>
+            <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.willpower" value="{{vdo.dharma.willpower}}" />
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Força de Vontade (Temp.)" data-value="{{vdo.dharma.willpowerCurrent}}">TEMP.</button>
+            <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.dharma.willpowerCurrent" value="{{vdo.dharma.willpowerCurrent}}" />
+          </div>
+
+          <div class="vdo-soul-controls">
+            <button type="button" class="vdo-roll-btn-mini" data-action="rollPoStandard">Testar P’o (Sug. {{suggestedPoDiff}})</button>
+            <button type="button" data-action="rollSoulState" data-state="alma-fogo">Alma de Fogo</button>
+            <button type="button" data-action="rollSoulState" data-state="alma-sombria">Alma Sombria</button>
+            <button type="button" data-action="rollSoulState" data-state="alma-ondeante">Alma Ondeante</button>
+            <button type="button" data-action="rollHunShadow">Testar Hun</button>
+          </div>
+          {{#if imbalanced}}
+          <div class="vdo-alert">Desequilíbrio (Hun ≥ P’o + 3): FdV automático bloqueado.</div>
+          {{/if}}
+        </div>
+
+        <div class="vdo-yinyang-column">
+          <div class="vdo-chi-pool-box">
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Yin" data-value="{{vdo.dharma.yin}}">YIN</button>
+            <input type="number" min="0" max="20" name="flags.vampiros-do-oriente.data.dharma.yin" value="{{vdo.dharma.yin}}" />
+          </div>
+
+          <div class="vdo-chi-pool-box">
+            <span class="vdo-chi-static-label">CHI YIN</span>
+            <input type="number" min="0" max="20" name="flags.vampiros-do-oriente.data.dharma.chiYin" value="{{vdo.dharma.chiYin}}" />
+          </div>
+
+          <div class="vdo-yinyang-emblem" title="Equilíbrio Yin / Yang">
+            <div class="vdo-yy-dot-yang"></div>
+            <div class="vdo-yy-dot-yin"></div>
+          </div>
+
+          <div class="vdo-chi-pool-box">
+            <span class="vdo-chi-static-label">CHI YANG</span>
+            <input type="number" min="0" max="20" name="flags.vampiros-do-oriente.data.dharma.chiYang" value="{{vdo.dharma.chiYang}}" />
+          </div>
+
+          <div class="vdo-chi-pool-box">
+            <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="Yang" data-value="{{vdo.dharma.yang}}">YANG</button>
+            <input type="number" min="0" max="20" name="flags.vampiros-do-oriente.data.dharma.yang" value="{{vdo.dharma.yang}}" />
+          </div>
+        </div>
+
+        <div class="vdo-framed-box vdo-health-column">
+          <div class="vdo-section-head">
+            <span class="vdo-sub-ribbon">VITALIDADE</span>
+            <button type="button" data-action="resetHealth">Limpar</button>
+          </div>
+          {{#if healthSummary.ignoredBySoul}}
+          <div class="vdo-alert">Alma de Fogo / Ondeante: penalidades ignoradas.</div>
+          {{/if}}
+          {{#if healthSummary.isIncapacitated}}
+          <div class="vdo-alert">Incapacitado / Morte Final!</div>
+          {{/if}}
+          <div class="vdo-health-list">
+            {{#each healthSummary.levels as |lvl|}}
+            <button type="button" class="vdo-health-row" data-action="cycleHealth" data-key="{{lvl.key}}">
+              <span class="vdo-health-name">{{lvl.label}}</span>
+              <span class="vdo-health-pen">{{lvl.penalty}}</span>
+              <strong class="vdo-health-mark">[{{lvl.mark}}]</strong>
+            </button>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if (eq vdo.activeTab "disciplinas")}}
+    <div class="vdo-tab-panel vdo-framed-box">
+      <div class="vdo-ribbon-header"><span>DISCIPLINAS</span></div>
+      <div class="vdo-drop-hint">Arraste níveis de Disciplina do compêndio para a ficha. Apenas a árvore da disciplina utilizada aparece na ficha.</div>
+
+      {{#if attachedDisciplines.length}}
+      {{#each attachedDisciplines as |att idx|}}
+      <div class="vdo-disc-card">
+        <div class="vdo-disc-card-head">
+          <div>
+            <strong>{{att.catalogName}}</strong>
+            {{#if att.affinity}}<span class="vdo-disc-meta"> • {{att.affinity}}</span>{{/if}}
+          </div>
+          <div class="vdo-disc-controls">
+            <button type="button" class="vdo-remove-btn" data-action="deleteEntry" data-list="attachedDisciplines" data-id="{{att.id}}" data-index="{{idx}}" title="Excluir todos os níveis">Excluir árvore</button>
+          </div>
+        </div>
+
+        <div class="vdo-powers-group">
+          {{#each att.powersByLevel as |pwr|}}
+          <div class="vdo-power-item is-attached">
+            <div class="vdo-power-title">
+              <span class="vdo-level-badge">Nível {{pwr.level}}</span>
+              <b>{{pwr.name}}</b>
+              <button type="button" class="vdo-chat-send-btn" data-action="sendPowerToChat" data-disc-idx="{{pwr.discIdx}}" data-pwr-idx="{{pwr.pwrIdx}}" title="Enviar poder para o chat">Enviar ao Chat</button>
+              <button type="button" class="vdo-remove-btn" data-action="removePower" data-disc-id="{{att.id}}" data-power-id="{{pwr.powerId}}" title="Remover somente {{pwr.name}}">Excluir nível {{pwr.level}}</button>
+            </div>
+
+            <label class="vdo-power-field-label">
+              <span>Descrição</span>
+              <textarea class="vdo-resizable-notes vdo-power-textarea" name="{{pwr.descriptionField}}" rows="2" placeholder="Descrição do poder...">{{pwr.description}}</textarea>
+            </label>
+
+            <label class="vdo-power-field-label">
+              <span>Sistema</span>
+              <textarea class="vdo-resizable-notes vdo-power-textarea" name="{{pwr.systemField}}" rows="2" placeholder="Sistema / mecânica do poder...">{{pwr.system}}</textarea>
+            </label>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+      {{/each}}
+      {{else}}
+      <div class="vdo-empty-hint">Nenhuma disciplina adicionada ainda. Arraste um nível de poder do compêndio para exibir sua disciplina aqui.</div>
+      {{/if}}
+    </div>
+    {{/if}}
+
+    {{#if (eq vdo.activeTab "combate")}}
+    <div class="vdo-tab-panel vdo-framed-box">
+      <div class="vdo-ribbon-header"><span>COMBATE, ARMAS &amp; ARMADURAS DO COMPÊNDIO</span></div>
+      <div class="vdo-drop-hint">Você pode adicionar pela lista ou arrastar armas e armaduras diretamente para a ficha.</div>
+
+      <div class="vdo-attach-bar">
+        <select name="vdoCompendiumWeaponSelect">
+          <option value="">— Selecione uma Arma do Compêndio (Corpo a Corpo ou Projétil) —</option>
+          {{#each compendiumWeapons as |w|}}
+          <option value="{{w.id}}">[{{w.category}}] {{w.name}} — Dano: {{w.damage}} | Ocultação: {{w.conceal}}</option>
+          {{/each}}
+        </select>
+        <button type="button" data-action="addCompendiumWeapon">+ Adicionar Arma</button>
+      </div>
+
+      <div class="vdo-weapon-list">
+        {{#each vdo.combatWeapons as |w idx|}}
+        <div class="vdo-weapon-card">
+          <div class="vdo-entry-row">
+            <input type="text" name="flags.vampiros-do-oriente.data.combatWeapons.{{idx}}.name" value="{{w.name}}" placeholder="Arma" />
+            <input type="text" name="flags.vampiros-do-oriente.data.combatWeapons.{{idx}}.category" value="{{w.category}}" placeholder="Tipo" />
+            <input type="text" name="flags.vampiros-do-oriente.data.combatWeapons.{{idx}}.damage" value="{{w.damage}}" placeholder="Dano" />
+            <input type="text" name="flags.vampiros-do-oriente.data.combatWeapons.{{idx}}.conceal" value="{{w.conceal}}" placeholder="Ocult." />
+            <button type="button" data-action="deleteEntry" data-list="combatWeapons" data-id="{{w.id}}">✕</button>
+          </div>
+          <input type="text" class="vdo-weapon-notes" name="flags.vampiros-do-oriente.data.combatWeapons.{{idx}}.notes" value="{{w.notes}}" placeholder="Regras e observações do compêndio" />
+        </div>
+        {{/each}}
+      </div>
+
+      <div class="vdo-section-head">
+        <h3>Armaduras</h3>
+        <button type="button" data-action="addEntry" data-list="combatArmors">+ Armadura Livre</button>
+      </div>
+
+      <div class="vdo-attach-bar">
+        <select name="vdoCompendiumArmorSelect">
+          <option value="">— Selecione uma Armadura do Compêndio —</option>
+          {{#each compendiumArmors as |a|}}
+          <option value="{{a.id}}">{{a.name}} — Absorção/Nível: {{a.rating}} | Penalidade: {{a.penalty}}</option>
+          {{/each}}
+        </select>
+        <button type="button" data-action="addCompendiumArmor">+ Adicionar Armadura</button>
+      </div>
+
+      <div class="vdo-weapon-list">
+        {{#each vdo.combatArmors as |a idx|}}
+        <div class="vdo-weapon-card">
+          <div class="vdo-entry-row">
+            <input type="text" name="flags.vampiros-do-oriente.data.combatArmors.{{idx}}.name" value="{{a.name}}" placeholder="Armadura" />
+            <input type="text" name="flags.vampiros-do-oriente.data.combatArmors.{{idx}}.rating" value="{{a.rating}}" placeholder="Nível" />
+            <input type="text" name="flags.vampiros-do-oriente.data.combatArmors.{{idx}}.penalty" value="{{a.penalty}}" placeholder="Penal." />
+            <button type="button" data-action="deleteEntry" data-list="combatArmors" data-id="{{a.id}}">✕</button>
+          </div>
+          <input type="text" class="vdo-weapon-notes" name="flags.vampiros-do-oriente.data.combatArmors.{{idx}}.notes" value="{{a.notes}}" placeholder="Observações da armadura" />
+        </div>
+        {{/each}}
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if (eq vdo.activeTab "antecedentes")}}
+    <div class="vdo-tab-panel vdo-framed-box">
+      <div class="vdo-section-head">
+        <h2>Antecedentes</h2>
+        <button type="button" data-action="addEntry" data-list="backgrounds">+ Adicionar Antecedente</button>
+      </div>
+      {{#each vdo.backgrounds as |bg idx|}}
+      <div class="vdo-entry-card">
+        <div class="vdo-entry-row">
+          <button type="button" class="vdo-roll-btn" data-action="selectTrait" data-label="{{bg.name}}" data-value="{{bg.rating}}">Selecionar</button>
+          <input type="text" name="flags.vampiros-do-oriente.data.backgrounds.{{idx}}.name" value="{{bg.name}}" placeholder="Nome do Antecedente" />
+          <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.backgrounds.{{idx}}.rating" value="{{bg.rating}}" />
+          <button type="button" class="vdo-remove-btn" data-action="deleteEntry" data-list="backgrounds" data-id="{{bg.id}}" data-index="{{idx}}" title="Remover Antecedente">✕</button>
+        </div>
+        <textarea class="vdo-resizable-notes" name="flags.vampiros-do-oriente.data.backgrounds.{{idx}}.notes" rows="2" placeholder="Detalhes e observações do Antecedente...">{{bg.notes}}</textarea>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if (eq vdo.activeTab "qualidades")}}
+    <div class="vdo-tab-panel vdo-framed-box">
+      <div class="vdo-grid-2">
+        <div>
+          <div class="vdo-section-head">
+            <h2>Qualidades</h2>
+            <button type="button" data-action="addEntry" data-list="merits">+ Qualidade</button>
+          </div>
+          {{#each vdo.merits as |m idx|}}
+          <div class="vdo-entry-card">
+            <div class="vdo-entry-row">
+              <input type="text" name="flags.vampiros-do-oriente.data.merits.{{idx}}.name" value="{{m.name}}" placeholder="Qualidade" />
+              <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.merits.{{idx}}.cost" value="{{m.cost}}" />
+              <button type="button" class="vdo-remove-btn" data-action="deleteEntry" data-list="merits" data-id="{{m.id}}" data-index="{{idx}}" title="Remover Qualidade">✕</button>
+            </div>
+            <textarea class="vdo-resizable-notes" name="flags.vampiros-do-oriente.data.merits.{{idx}}.notes" rows="2" placeholder="Efeito e descrição da Qualidade...">{{m.notes}}</textarea>
+          </div>
+          {{/each}}
+        </div>
+        <div>
+          <div class="vdo-section-head">
+            <h2>Defeitos</h2>
+            <button type="button" data-action="addEntry" data-list="flaws">+ Defeito</button>
+          </div>
+          {{#each vdo.flaws as |f idx|}}
+          <div class="vdo-entry-card">
+            <div class="vdo-entry-row">
+              <input type="text" name="flags.vampiros-do-oriente.data.flaws.{{idx}}.name" value="{{f.name}}" placeholder="Defeito" />
+              <input type="number" min="0" max="10" name="flags.vampiros-do-oriente.data.flaws.{{idx}}.cost" value="{{f.cost}}" />
+              <button type="button" class="vdo-remove-btn" data-action="deleteEntry" data-list="flaws" data-id="{{f.id}}" data-index="{{idx}}" title="Remover Defeito">✕</button>
+            </div>
+            <textarea class="vdo-resizable-notes" name="flags.vampiros-do-oriente.data.flaws.{{idx}}.notes" rows="2" placeholder="Efeito e descrição do Defeito...">{{f.notes}}</textarea>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+    </div>
+    {{/if}}
+
+    {{#if (eq vdo.activeTab "itens")}}
+    <div class="vdo-tab-panel vdo-framed-box">
+      <div class="vdo-ribbon-header"><span>RITOS, AGOUROS AUSPICIOSOS &amp; JORNADA DÁRMICA</span></div>
+
+      <div class="vdo-section-head">
+        <h3>Ritos</h3>
+        <button type="button" data-action="addEntry" data-list="rituals">+ Rito</button>
+      </div>
+      {{#each vdo.rituals as |r idx|}}
+      <div class="vdo-entry-row">
+        <input type="text" name="flags.vampiros-do-oriente.data.rituals.{{idx}}.name" value="{{r.name}}" placeholder="Nome do Rito" />
+        <input type="number" min="1" max="5" name="flags.vampiros-do-oriente.data.rituals.{{idx}}.level" value="{{r.level}}" />
+        <button type="button" data-action="deleteEntry" data-list="rituals" data-id="{{r.id}}">✕</button>
+      </div>
+      {{/each}}
+
+      <label class="vdo-block-label">Agouros Auspiciosos &amp; Símbolos
+        <textarea rows="3" name="flags.vampiros-do-oriente.data.bio.auspicious">{{vdo.bio.auspicious}}</textarea>
+      </label>
+
+      <div class="vdo-dharma-wheel-panel">
+        <div class="vdo-sub-ribbon">JORNADA DÁRMICA (SATAA • K’NAA • RE • KOA • DEN • DA-TOU • GURU’A • DAN)</div>
+        <div class="vdo-dharma-nodes">
+          <span><b>SATAA</b> (Morte, Tome e Renascimento)</span>
+          <span><b>K’NAA</b> (A Tome)</span>
+          <span><b>RE</b> (A Imitação)</span>
+          <span><b>KOA</b> (O Macaco Agraciado)</span>
+          <span><b>DEN</b> (As Dez Auroras)</span>
+          <span><b>DA-TOU</b> (A Viagem)</span>
+          <span><b>GURU’A</b> (Encontrando um Lugar)</span>
+          <span><b>DAN</b> (Toda-Consciência: A Lótus Eterna)</span>
+        </div>
+        <label class="vdo-block-label">Anotações Importantes da Jornada Dármica
+          <textarea rows="3" name="flags.vampiros-do-oriente.data.bio.dharmaJourneyNotes">{{vdo.bio.dharmaJourneyNotes}}</textarea>
+        </label>
+        <label class="vdo-block-label">Desequilíbrio
+          <textarea rows="2" name="flags.vampiros-do-oriente.data.bio.imbalanceNotes">{{vdo.bio.imbalanceNotes}}</textarea>
+        </label>
+      </div>
+
+      <div class="vdo-section-head">
+        <h3>Itens &amp; Equipamentos</h3>
+        <button type="button" data-action="addEntry" data-list="items">+ Adicionar Item</button>
+      </div>
+      {{#each vdo.items as |item idx|}}
+      <div class="vdo-entry-row">
+        <input type="text" name="flags.vampiros-do-oriente.data.items.{{idx}}.name" value="{{item.name}}" placeholder="Item / Artefato" />
+        <input type="number" min="0" max="999" name="flags.vampiros-do-oriente.data.items.{{idx}}.qty" value="{{item.qty}}" />
+        <input type="text" name="flags.vampiros-do-oriente.data.items.{{idx}}.notes" value="{{item.notes}}" placeholder="Propriedades" />
+        <button type="button" data-action="deleteEntry" data-list="items" data-id="{{item.id}}">✕</button>
+      </div>
+      {{/each}}
+
+      <h3>Biografia &amp; Anotações</h3>
+      <label class="vdo-block-label">Idade / Século <input type="text" name="flags.vampiros-do-oriente.data.bio.age" value="{{vdo.bio.age}}" /></label>
+      <label class="vdo-block-label">História <textarea rows="4" name="flags.vampiros-do-oriente.data.bio.history">{{vdo.bio.history}}</textarea></label>
+      <label class="vdo-block-label">Notas <textarea rows="4" name="flags.vampiros-do-oriente.data.bio.notes">{{vdo.bio.notes}}</textarea></label>
+    </div>
+    {{/if}}
+  </div>
+</section>

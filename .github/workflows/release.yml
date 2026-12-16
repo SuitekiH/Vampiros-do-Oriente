@@ -1,0 +1,45 @@
+name: Release Module
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare module.json for release
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          jq --arg ver "$VERSION" --arg tag "$TAG" \
+            '.version = $ver | .download = "https://github.com/SuitekiH/Vampiros-do-Oriente/releases/download/\($tag)/vampiros-do-oriente.zip"' \
+            module.json > module.release.json
+          mv module.release.json module.json
+
+      - name: Create module archive
+        run: |
+          zip -r vampiros-do-oriente.zip \
+            module.json \
+            LICENSE \
+            README.md \
+            scripts \
+            sheets \
+            styles \
+            templates
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            vampiros-do-oriente.zip
+          generate_release_notes: true
