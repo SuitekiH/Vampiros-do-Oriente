@@ -826,3 +826,58 @@
   border-color: #1d4ed8;
   border-bottom-color: #1d4ed8;
 }
+
+.vdo-rituals-ribbon {
+  margin: 0;
+}
+
+.vdo-rituals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+}
+
+.vdo-ritual-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vdo-ritual-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: #8f1d18;
+  color: #fdf6e7;
+  border: 1px solid #c99a3a;
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.vdo-ritual-level-badge input {
+  width: 2.3rem;
+  text-align: center;
+  background: #fffdf7;
+  color: #1c1714;
+  border: 1px solid #c99a3a;
+  border-radius: 2px;
+  font-weight: bold;
+  font-size: 0.74rem;
+  padding: 0.05rem;
+}
+
+.vdo-ritual-name-input {
+  flex: 1;
+  min-width: 140px;
+  background: #fffdf7;
+  color: #1c1714;
+  border: 1px solid #755834;
+  border-radius: 3px;
+  padding: 0.16rem 0.4rem;
+  font-weight: bold;
+  font-size: 0.82rem;
+}

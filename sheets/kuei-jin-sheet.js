@@ -143,6 +143,7 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       attachDiscipline: KueiJinSheet.#onAttachDiscipline,
       togglePower: KueiJinSheet.#onTogglePower,
       sendPowerToChat: KueiJinSheet.#onSendPowerToChat,
+      sendRitualToChat: KueiJinSheet.#onSendRitualToChat,
       addCompendiumWeapon: KueiJinSheet.#onAddCompendiumWeapon,
       addCompendiumArmor: KueiJinSheet.#onAddCompendiumArmor
     }
@@ -266,9 +267,9 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
       return "";
     };
-    const wodPower = candidateSystem.type === "wod.types.disciplinepower";
+    const isWodStructured = /^wod\.types\./i.test(String(candidateSystem.type || ""));
     const cleanSummary = readText(candidateSystem.description, candidateSystem.details?.description,
-      wodPower ? null : candidateSystem.details, candidateSystem.notes, candidateSystem.descricao, doc?.description);
+      isWodStructured ? null : candidateSystem.details, candidateSystem.notes, candidateSystem.descricao, doc?.description);
     const normName = normalizeToken(candidateName);
     const data = this.#getMergedData();
 
@@ -313,6 +314,84 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const powerType = /power|poder/.test(candidateType);
     const plain = byName && byName === parentDisc && normalizeToken(byName.name) === normName;
     const matchedDisc = plain && !powerType && !matchedPowerObj ? byName : null;
+
+    const matchedWeapon = COMPENDIUM_WEAPONS.find(w => {
+      const nW = normalizeToken(w.name);
+      return nW === normName || nW.includes(normName) || normName.includes(nW);
+    });
+    const matchedArmor = COMPENDIUM_ARMORS.find(a => {
+      const nA = normalizeToken(a.name);
+      return nA === normName || nA.includes(normName) || normName.includes(nA);
+    });
+    const isGear = Boolean(
+      matchedWeapon || matchedArmor ||
+      candidateType.includes("weapon") || candidateType.includes("arma") ||
+      candidateType.includes("armor") || candidateType.includes("armadura")
+    );
+
+    const sysType = normalizeToken(sys.type || "");
+    const folderHint = normalizeToken([doc?.folder?.name, doc?.folder?.folder?.name].filter(Boolean).join(" "));
+    const ritualPattern = /\b(ritual|rituais|rito|ritos|rite|rites|cerimonia|cerimonias)\b/;
+    const explicitRitual = Boolean(
+      ritualPattern.test(candidateType) ||
+      ritualPattern.test(sysType) ||
+      ritualPattern.test(folderHint) ||
+      ritualPattern.test(normName) ||
+      doc?.flags?.[MODULE_ID]?.isRitual ||
+      sys.ritual
+    );
+    const isKnownDisciplineOrPower = Boolean(
+      matchedDisc || origin || explicit || known ||
+      (parentDisc && (discType || powerType || powerLevel))
+    );
+    const droppedOnRitualsTab = data.activeTab === "rituais" && !isKnownDisciplineOrPower && !isGear;
+    const isRitualDrop = (explicitRitual && !origin && !explicit && !known && !matchedDisc && !isGear) || droppedOnRitualsTab;
+
+    if (isRitualDrop) {
+      const list = Array.isArray(data.rituals) ? [...data.rituals] : [];
+      const ritualLevel = [fromName?.[1], sys.level, sys.powerLevel, sys.rank, sys.rating, doc?.folder?.name].map(levelOf).find(Boolean) ?? 1;
+      const ritualDescription = cleanSummary || readText(doc?.text?.content, doc?.content);
+      const ritualSystem = readText(
+        isWodStructured ? sys.details : null,
+        sys.system,
+        sys.mechanics,
+        sys.sistema,
+        sys.rules,
+        sys.description?.system
+      );
+
+      const existingIdx = list.findIndex(r =>
+        (sourceId && r.sourceId && r.sourceId === sourceId) ||
+        (normalizeToken(r.name) === normName && Number(r.level ?? 1) === ritualLevel)
+      );
+
+      if (existingIdx >= 0) {
+        const current = { ...list[existingIdx] };
+        list[existingIdx] = {
+          ...current,
+          description: current.description || ritualDescription,
+          system: current.system || ritualSystem
+        };
+        this.#captureScroll();
+        await this.document.setFlag(MODULE_ID, "data.rituals", list);
+        ui.notifications.info(`Ritual "${candidateName}" já está na ficha.`);
+        return true;
+      }
+
+      list.push({
+        id: foundry.utils.randomID(),
+        sourceId: sourceId || "",
+        name: candidateName,
+        level: ritualLevel,
+        description: ritualDescription,
+        system: ritualSystem
+      });
+      this.#captureScroll();
+      await this.document.setFlag(MODULE_ID, "data.rituals", list);
+      ui.notifications.info(`Ritual "${candidateName}" adicionado à aba Rituais.`);
+      return true;
+    }
+
     if (!matchedDisc && (discType || powerType || explicit || known ||
         (parentDisc && (powerLevel || /feat|habilidade|item/.test(candidateType))))) {
       if (!parentDisc || !powerLevel) {
@@ -338,7 +417,7 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
       const powerName = matchedPowerObj?.name || candidateName || `Poder de Nível ${powerLevel}`;
       const powerDescription = cleanSummary || matchedPowerObj?.description || matchedPowerObj?.summary || "";
-      const powerSystem = readText(wodPower ? sys.details : null, sys.system, sys.mechanics, sys.sistema, sys.rules, sys.description?.system) || matchedPowerObj?.system || "";
+      const powerSystem = readText(isWodStructured ? sys.details : null, sys.system, sys.mechanics, sys.sistema, sys.rules, sys.description?.system) || matchedPowerObj?.system || "";
       const powerId = matchedPowerObj
         ? `${parentDisc.id}-lv${matchedPowerObj.level}-${normalizeToken(matchedPowerObj.name).replace(/\s+/g, "-")}`
         : `${parentDisc.id}-lv${powerLevel}-${normalizeToken(powerName).replace(/\s+/g, "-") || foundry.utils.randomID()}`;
@@ -422,11 +501,6 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
 
     // 2. Verifica Armas do compêndio
-    const matchedWeapon = COMPENDIUM_WEAPONS.find(w => {
-      const nW = normalizeToken(w.name);
-      return nW === normName || nW.includes(normName) || normName.includes(nW);
-    });
-
     if (matchedWeapon || candidateType.includes("weapon") || candidateType.includes("arma")) {
       const list = Array.isArray(data.combatWeapons) ? [...data.combatWeapons] : [];
       const isRanged = matchedWeapon
@@ -449,11 +523,6 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
 
     // 3. Verifica Armaduras do compêndio
-    const matchedArmor = COMPENDIUM_ARMORS.find(a => {
-      const nA = normalizeToken(a.name);
-      return nA === normName || nA.includes(normName) || normName.includes(nA);
-    });
-
     if (matchedArmor || candidateType.includes("armor") || candidateType.includes("armadura")) {
       const list = Array.isArray(data.combatArmors) ? [...data.combatArmors] : [];
       list.push({
@@ -861,9 +930,36 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const pwr = preparedDisc?.powersByLevel?.[pwrIdx];
     if (!pwr) return;
 
-    const descText = String(pwr.description || "").trim();
-    const sysText = String(pwr.system || "").trim();
+    await this.#sendTraitCardToChat({
+      headerTitle: discName,
+      subline: `<b>Nível ${pwr.level}:</b> ${foundry.utils.escapeHTML(pwr.name)}`,
+      description: pwr.description,
+      system: pwr.system
+    });
+  }
 
+  static async #onSendRitualToChat(event, target) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const idx = Number(target.dataset.ritualIdx);
+    const data = this.#getMergedData();
+    const ritual = Array.isArray(data.rituals) ? data.rituals[idx] : null;
+    if (!ritual) return;
+
+    const level = Number(ritual.level ?? 1) || 1;
+    const name = String(ritual.name || "Ritual").trim() || "Ritual";
+    await this.#sendTraitCardToChat({
+      headerTitle: "Ritual",
+      subline: `<b>Nível ${level}:</b> ${foundry.utils.escapeHTML(name)}`,
+      description: ritual.description,
+      system: ritual.system
+    });
+  }
+
+  async #sendTraitCardToChat({ headerTitle, subline, description = "", system = "" }) {
+    const descText = String(description || "").trim();
+    const sysText = String(system || "").trim();
     const descHtml = descText
       ? `<div style="margin-top:0.35rem;"><b>Descrição:</b> ${foundry.utils.escapeHTML(descText)}</div>`
       : "";
@@ -875,8 +971,8 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       speaker: ChatMessage.getSpeaker({ actor: this.document }),
       content: `
         <div class="vdo-roll-card">
-          <strong>${this.document.name} — ${foundry.utils.escapeHTML(discName)}</strong>
-          <div style="margin-top:0.15rem;"><b>Nível ${pwr.level}:</b> ${foundry.utils.escapeHTML(pwr.name)}</div>
+          <strong>${foundry.utils.escapeHTML(this.document.name)} — ${foundry.utils.escapeHTML(headerTitle)}</strong>
+          <div style="margin-top:0.15rem;">${subline}</div>
           ${descHtml}
           ${sysHtml}
         </div>
@@ -1150,7 +1246,7 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     } else if (listKey === "specialties") {
       list.push({ id: foundry.utils.randomID(), trait: "", spec: "" });
     } else if (listKey === "rituals") {
-      list.push({ id: foundry.utils.randomID(), name: "", level: 1 });
+      list.push({ id: foundry.utils.randomID(), name: "", level: 1, description: "", system: "" });
     } else {
       list.push({ id: foundry.utils.randomID(), name: "", cost: 1, notes: "" });
     }

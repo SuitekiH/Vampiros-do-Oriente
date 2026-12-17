@@ -3,6 +3,7 @@
     <nav class="vdo-tabs">
       <button type="button" data-action="changeTab" data-tab="principal" data-active="{{eq vdo.activeTab "principal"}}">Página 1: Ficha</button>
       <button type="button" data-action="changeTab" data-tab="disciplinas" data-active="{{eq vdo.activeTab "disciplinas"}}">Disciplinas</button>
+      <button type="button" data-action="changeTab" data-tab="rituais" data-active="{{eq vdo.activeTab "rituais"}}">Rituais</button>
       <button type="button" data-action="changeTab" data-tab="combate" data-active="{{eq vdo.activeTab "combate"}}">Combate</button>
       <button type="button" data-action="changeTab" data-tab="antecedentes" data-active="{{eq vdo.activeTab "antecedentes"}}">Antecedentes</button>
       <button type="button" data-action="changeTab" data-tab="qualidades" data-active="{{eq vdo.activeTab "qualidades"}}">Qualidades &amp; Defeitos</button>
@@ -255,6 +256,45 @@
       {{/each}}
       {{else}}
       <div class="vdo-empty-hint">Nenhuma disciplina adicionada ainda. Arraste um nível de poder do compêndio para exibir sua disciplina aqui.</div>
+      {{/if}}
+    </div>
+    {{/if}}
+
+    {{#if (eq vdo.activeTab "rituais")}}
+    <div class="vdo-tab-panel vdo-framed-box">
+      <div class="vdo-section-head">
+        <div class="vdo-ribbon-header vdo-rituals-ribbon"><span>RITUAIS</span></div>
+        <button type="button" data-action="addEntry" data-list="rituals">+ Adicionar Ritual</button>
+      </div>
+      <div class="vdo-drop-hint">Arraste rituais do compêndio para a ficha ou adicione manualmente acima.</div>
+
+      {{#if vdo.rituals.length}}
+      <div class="vdo-rituals-list">
+        {{#each vdo.rituals as |r idx|}}
+        <div class="vdo-power-item is-attached vdo-ritual-card">
+          <div class="vdo-power-title vdo-ritual-title">
+            <label class="vdo-ritual-level-badge">Nível
+              <input type="number" min="1" max="9" name="flags.vampiros-do-oriente.data.rituals.{{idx}}.level" value="{{r.level}}" />
+            </label>
+            <input type="text" class="vdo-ritual-name-input" name="flags.vampiros-do-oriente.data.rituals.{{idx}}.name" value="{{r.name}}" placeholder="Nome do Ritual" />
+            <button type="button" class="vdo-chat-send-btn" data-action="sendRitualToChat" data-ritual-idx="{{idx}}" title="Enviar ritual para o chat">Enviar ao Chat</button>
+            <button type="button" class="vdo-remove-btn" data-action="deleteEntry" data-list="rituals" data-id="{{r.id}}" data-index="{{idx}}" title="Excluir ritual">Excluir</button>
+          </div>
+
+          <label class="vdo-power-field-label">
+            <span>Descrição</span>
+            <textarea class="vdo-resizable-notes vdo-power-textarea" name="flags.vampiros-do-oriente.data.rituals.{{idx}}.description" rows="2" placeholder="Descrição do ritual...">{{r.description}}</textarea>
+          </label>
+
+          <label class="vdo-power-field-label">
+            <span>Sistema</span>
+            <textarea class="vdo-resizable-notes vdo-power-textarea" name="flags.vampiros-do-oriente.data.rituals.{{idx}}.system" rows="2" placeholder="Sistema / mecânica do ritual...">{{r.system}}</textarea>
+          </label>
+        </div>
+        {{/each}}
+      </div>
+      {{else}}
+      <div class="vdo-empty-hint">Nenhum ritual adicionado ainda. Arraste um ritual do compêndio para adicioná-lo aqui.</div>
       {{/if}}
     </div>
     {{/if}}
