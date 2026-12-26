@@ -143,7 +143,6 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       attachDiscipline: KueiJinSheet.#onAttachDiscipline,
       togglePower: KueiJinSheet.#onTogglePower,
       sendPowerToChat: KueiJinSheet.#onSendPowerToChat,
-      sendRitualToChat: KueiJinSheet.#onSendRitualToChat,
       addCompendiumWeapon: KueiJinSheet.#onAddCompendiumWeapon,
       addCompendiumArmor: KueiJinSheet.#onAddCompendiumArmor
     }
@@ -196,27 +195,13 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const dropTarget = this.element;
     if (dropTarget && !dropTarget.dataset.vdoDropBound) {
       dropTarget.dataset.vdoDropBound = "true";
+      dropTarget.addEventListener("change", e => this.#editBackground(e), true);
       dropTarget.addEventListener("dragover", (event) => {
         event.preventDefault();
       });
       dropTarget.addEventListener("drop", async (event) => {
         await this.#handleDroppedItemOrCompendium(event);
       });
-    }
-
-    this.#syncSelectedTraitHighlight();
-  }
-
-  #syncSelectedTraitHighlight() {
-    const firstTrait = this.#getMergedData().rollConfig?.firstTrait;
-    const rollButtons = this.element?.querySelectorAll?.(".vdo-roll-btn") ?? [];
-    for (const btn of rollButtons) {
-      const btnKey = btn.dataset.traitKey || btn.dataset.label;
-      const isSelected = Boolean(
-        firstTrait &&
-        (firstTrait.key ? btnKey === firstTrait.key : btn.dataset.label === firstTrait.label)
-      );
-      btn.classList.toggle("is-selected", isSelected);
     }
   }
 
@@ -231,6 +216,43 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const result = this.#processDrop(event);
     this.#drops.set(event, result);
     return result;
+  }
+
+  // ☾ Luna • gravar por identificador, em ordem, sem apagar a lista.
+  #pendingBackgrounds = Promise.resolve();
+
+  #saveBackgrounds(change, render = true) {
+    const work = this.#pendingBackgrounds.then(async () => {
+      if (this.isEditable === false) throw Error("Ficha sem permissão de edição.");
+      const list = this.#getMergedData().backgrounds;
+      if (change(list) === false) return;
+      this.#captureScroll();
+      await this.document.update({ ["flags." + MODULE_ID + ".data.backgrounds"]: list }, {render});
+    });
+    this.#pendingBackgrounds = work.catch(error => {
+      console.error("VdO • Antecedentes", error);
+      ui.notifications.error("Não foi possível salvar o antecedente. Confira a permissão de edição.");
+    });
+    return this.#pendingBackgrounds;
+  }
+
+  #editBackground(event) {
+    const field = event.target;
+    const key = field.dataset?.bgField;
+    if (!["name","rating","notes"].includes(key)) return;
+    event.stopImmediatePropagation();
+    const card = field.closest("[data-bg-id]");
+    const id = card.dataset.bgId;
+    const val = key === "rating" ? Math.max(0, Math.min(10, Math.round(Number(field.value) || 0))) : field.value;
+    if (key === "rating") field.value = String(val);
+    const roll = card.querySelector('[data-action="selectTrait"]');
+    if (key === "name") roll.dataset.label = val;
+    if (key === "rating") roll.dataset.value = String(val);
+    return this.#saveBackgrounds(list => {
+      const row = list.find(bg => bg.id === id);
+      if (!row) return false;
+      row[key] = val;
+    }, false);
   }
 
   #drops = new WeakMap();
@@ -267,14 +289,32 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
       return "";
     };
-    const isWodStructured = /^wod\.types\./i.test(String(candidateSystem.type || ""));
+    const wodPower = candidateSystem.type === "wod.types.disciplinepower";
     const cleanSummary = readText(candidateSystem.description, candidateSystem.details?.description,
-      isWodStructured ? null : candidateSystem.details, candidateSystem.notes, candidateSystem.descricao, doc?.description);
+      wodPower ? null : candidateSystem.details, candidateSystem.notes, candidateSystem.descricao, doc?.description);
     const normName = normalizeToken(candidateName);
     const data = this.#getMergedData();
 
     // ☾ Luna • nunca presumir a primeira disciplina do catálogo.
     if (!normName) return false;
+    const hints = [candidateType, candidateSystem.type, candidateSystem.category,
+      doc?.folder?.name, doc?.pack, rawData?.uuid].map(x => normalizeToken(x?.name ?? x));
+    if (!wodPower && hints.some(t => /\b(?:backgrounds?|antecedentes?|backgroundpower|backgroundtrait)\b/.test(t))) {
+      const sys = candidateSystem;
+      const raw = [sys.rating, sys.value, sys.level, sys.rank, sys.points]
+        .map(x => x?.value ?? x).find(x => x != null && x !== "" && Number.isFinite(Number(x)));
+      const rating = Math.max(0, Math.min(10, Math.round(Number(raw) || 0)));
+      const notes = [...new Set([cleanSummary, readText(sys.details), readText(sys.notes), readText(sys.system)].filter(Boolean))].join("\n\n");
+      const sourceUuid = doc?.uuid || rawData?.uuid || "";
+      await this.#saveBackgrounds(list => {
+        if (sourceUuid && list.some(bg => bg.sourceUuid === sourceUuid)) {
+          ui.notifications.info("Este antecedente já está na ficha.");
+          return false;
+        }
+        list.push({id:foundry.utils.randomID(), name:candidateName, rating, notes, sourceUuid});
+      });
+      return true;
+    }
     const catalog = COMPENDIUM_DISCIPLINES;
     const value = x => x?.value ?? x;
     const identify = hint => {
@@ -314,84 +354,6 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const powerType = /power|poder/.test(candidateType);
     const plain = byName && byName === parentDisc && normalizeToken(byName.name) === normName;
     const matchedDisc = plain && !powerType && !matchedPowerObj ? byName : null;
-
-    const matchedWeapon = COMPENDIUM_WEAPONS.find(w => {
-      const nW = normalizeToken(w.name);
-      return nW === normName || nW.includes(normName) || normName.includes(nW);
-    });
-    const matchedArmor = COMPENDIUM_ARMORS.find(a => {
-      const nA = normalizeToken(a.name);
-      return nA === normName || nA.includes(normName) || normName.includes(nA);
-    });
-    const isGear = Boolean(
-      matchedWeapon || matchedArmor ||
-      candidateType.includes("weapon") || candidateType.includes("arma") ||
-      candidateType.includes("armor") || candidateType.includes("armadura")
-    );
-
-    const sysType = normalizeToken(sys.type || "");
-    const folderHint = normalizeToken([doc?.folder?.name, doc?.folder?.folder?.name].filter(Boolean).join(" "));
-    const ritualPattern = /\b(ritual|rituais|rito|ritos|rite|rites|cerimonia|cerimonias)\b/;
-    const explicitRitual = Boolean(
-      ritualPattern.test(candidateType) ||
-      ritualPattern.test(sysType) ||
-      ritualPattern.test(folderHint) ||
-      ritualPattern.test(normName) ||
-      doc?.flags?.[MODULE_ID]?.isRitual ||
-      sys.ritual
-    );
-    const isKnownDisciplineOrPower = Boolean(
-      matchedDisc || origin || explicit || known ||
-      (parentDisc && (discType || powerType || powerLevel))
-    );
-    const droppedOnRitualsTab = data.activeTab === "rituais" && !isKnownDisciplineOrPower && !isGear;
-    const isRitualDrop = (explicitRitual && !origin && !explicit && !known && !matchedDisc && !isGear) || droppedOnRitualsTab;
-
-    if (isRitualDrop) {
-      const list = Array.isArray(data.rituals) ? [...data.rituals] : [];
-      const ritualLevel = [fromName?.[1], sys.level, sys.powerLevel, sys.rank, sys.rating, doc?.folder?.name].map(levelOf).find(Boolean) ?? 1;
-      const ritualDescription = cleanSummary || readText(doc?.text?.content, doc?.content);
-      const ritualSystem = readText(
-        isWodStructured ? sys.details : null,
-        sys.system,
-        sys.mechanics,
-        sys.sistema,
-        sys.rules,
-        sys.description?.system
-      );
-
-      const existingIdx = list.findIndex(r =>
-        (sourceId && r.sourceId && r.sourceId === sourceId) ||
-        (normalizeToken(r.name) === normName && Number(r.level ?? 1) === ritualLevel)
-      );
-
-      if (existingIdx >= 0) {
-        const current = { ...list[existingIdx] };
-        list[existingIdx] = {
-          ...current,
-          description: current.description || ritualDescription,
-          system: current.system || ritualSystem
-        };
-        this.#captureScroll();
-        await this.document.setFlag(MODULE_ID, "data.rituals", list);
-        ui.notifications.info(`Ritual "${candidateName}" já está na ficha.`);
-        return true;
-      }
-
-      list.push({
-        id: foundry.utils.randomID(),
-        sourceId: sourceId || "",
-        name: candidateName,
-        level: ritualLevel,
-        description: ritualDescription,
-        system: ritualSystem
-      });
-      this.#captureScroll();
-      await this.document.setFlag(MODULE_ID, "data.rituals", list);
-      ui.notifications.info(`Ritual "${candidateName}" adicionado à aba Rituais.`);
-      return true;
-    }
-
     if (!matchedDisc && (discType || powerType || explicit || known ||
         (parentDisc && (powerLevel || /feat|habilidade|item/.test(candidateType))))) {
       if (!parentDisc || !powerLevel) {
@@ -417,7 +379,7 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
       const powerName = matchedPowerObj?.name || candidateName || `Poder de Nível ${powerLevel}`;
       const powerDescription = cleanSummary || matchedPowerObj?.description || matchedPowerObj?.summary || "";
-      const powerSystem = readText(isWodStructured ? sys.details : null, sys.system, sys.mechanics, sys.sistema, sys.rules, sys.description?.system) || matchedPowerObj?.system || "";
+      const powerSystem = readText(wodPower ? sys.details : null, sys.system, sys.mechanics, sys.sistema, sys.rules, sys.description?.system) || matchedPowerObj?.system || "";
       const powerId = matchedPowerObj
         ? `${parentDisc.id}-lv${matchedPowerObj.level}-${normalizeToken(matchedPowerObj.name).replace(/\s+/g, "-")}`
         : `${parentDisc.id}-lv${powerLevel}-${normalizeToken(powerName).replace(/\s+/g, "-") || foundry.utils.randomID()}`;
@@ -501,6 +463,11 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
 
     // 2. Verifica Armas do compêndio
+    const matchedWeapon = COMPENDIUM_WEAPONS.find(w => {
+      const nW = normalizeToken(w.name);
+      return nW === normName || nW.includes(normName) || normName.includes(nW);
+    });
+
     if (matchedWeapon || candidateType.includes("weapon") || candidateType.includes("arma")) {
       const list = Array.isArray(data.combatWeapons) ? [...data.combatWeapons] : [];
       const isRanged = matchedWeapon
@@ -523,6 +490,11 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
 
     // 3. Verifica Armaduras do compêndio
+    const matchedArmor = COMPENDIUM_ARMORS.find(a => {
+      const nA = normalizeToken(a.name);
+      return nA === normName || nA.includes(normName) || normName.includes(nA);
+    });
+
     if (matchedArmor || candidateType.includes("armor") || candidateType.includes("armadura")) {
       const list = Array.isArray(data.combatArmors) ? [...data.combatArmors] : [];
       list.push({
@@ -548,6 +520,14 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (saved?.dharma && saved.dharma.willpowerCurrent === undefined && saved.dharma.willpower !== undefined) {
       merged.dharma.willpowerCurrent = Number(saved.dharma.willpower);
     }
+    const source = saved.backgrounds ?? [];
+    const used = new Set();
+    merged.backgrounds = Object.entries(source).filter(([,v]) => v && typeof v === "object").map(([key,row]) => {
+      let id = String(row.id || "legacy-bg-" + key);
+      while (used.has(id)) id += "-copy";
+      used.add(id);
+      return { ...row, id, name: row.name ?? "", rating: row.rating ?? 0, notes: row.notes ?? "" };
+    });
     return merged;
   }
 
@@ -675,26 +655,19 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     };
   }
 
-  async #promptRollOptions({ title, firstLabel, firstValue, secondLabel = null, secondValue = 0, defaultDiff = 6, defaultBonus = 0, data, healthSummary }) {
+  async #promptRollOptions({ title, firstLabel, firstValue, secondLabel, secondValue, defaultDiff = 6, defaultBonus = 0, data, healthSummary }) {
     const safeDiff = Math.max(2, Math.min(10, Number(defaultDiff) || 6));
     const safeBonus = Number(defaultBonus) || 0;
     const imbalanced = this.#isImbalanced(data);
     const currentWp = Number(data.dharma?.willpowerCurrent ?? data.dharma?.willpower ?? 0);
-    const hasSecond = Boolean(secondLabel);
-    const baseSum = Number(firstValue ?? 0) + (hasSecond ? Number(secondValue ?? 0) : 0);
+    const baseSum = Number(firstValue ?? 0) + Number(secondValue ?? 0);
     const woundPenalty = healthSummary.effectivePenalty;
-
-    const traitSummaryHtml = hasSecond
-      ? `
-          <div><b>1ª Característica:</b> ${firstLabel} (${Number(firstValue ?? 0)})</div>
-          <div><b>2ª Característica:</b> ${secondLabel} (${Number(secondValue ?? 0)})</div>
-        `
-      : `<div><b>Característica:</b> ${firstLabel} (${Number(firstValue ?? 0)})</div>`;
 
     const content = `
       <form class="vdo-roll-options-form" style="display:flex;flex-direction:column;gap:0.55rem;">
         <div style="background:#f5ebd6;border:1px solid #8d7047;padding:0.45rem 0.6rem;border-radius:4px;">
-          ${traitSummaryHtml}
+          <div><b>1ª Característica:</b> ${firstLabel} (${Number(firstValue ?? 0)})</div>
+          <div><b>2ª Característica:</b> ${secondLabel} (${Number(secondValue ?? 0)})</div>
           <div style="margin-top:0.2rem;"><b>Parada Base:</b> ${baseSum} dado(s)</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
@@ -770,68 +743,47 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.#captureScroll();
     const label = target.dataset.label || "Característica";
     const rawValue = Number(target.dataset.value ?? 0);
-    const traitKey = target.dataset.traitKey || label;
-    const isDirectRoll = target.dataset.directRoll === "true";
     const data = this.#getMergedData();
-    const first = data.rollConfig?.firstTrait;
 
-    if (!first && !isDirectRoll) {
+    if (!data.rollConfig?.firstTrait) {
       await this.document.setFlag(MODULE_ID, "data.rollConfig.firstTrait", {
-        key: traitKey,
         label,
         value: rawValue
       });
       return;
     }
 
-    target.classList.add("is-selected");
+    const first = data.rollConfig.firstTrait;
+    await this.document.setFlag(MODULE_ID, "data.rollConfig.firstTrait", null);
+
     const healthSummary = this.#getHealthSummary(data);
-
-    let options = null;
-    try {
-      const promptPayload = first
-        ? {
-            title: `Rolagem: ${first.label} + ${label}`,
-            firstLabel: first.label,
-            firstValue: Number(first.value ?? 0),
-            secondLabel: label,
-            secondValue: rawValue
-          }
-        : {
-            title: `Rolagem: ${label}`,
-            firstLabel: label,
-            firstValue: rawValue
-          };
-
-      options = await this.#promptRollOptions({
-        ...promptPayload,
-        defaultDiff: data.rollConfig?.difficulty ?? 6,
-        defaultBonus: data.rollConfig?.bonus ?? 0,
-        data,
-        healthSummary
-      });
-    } finally {
-      target.classList.remove("is-selected");
-      if (first) {
-        await this.document.setFlag(MODULE_ID, "data.rollConfig.firstTrait", null);
-      }
-    }
+    const options = await this.#promptRollOptions({
+      title: `Rolagem: ${first.label} + ${label}`,
+      firstLabel: first.label,
+      firstValue: Number(first.value ?? 0),
+      secondLabel: label,
+      secondValue: rawValue,
+      defaultDiff: data.rollConfig?.difficulty ?? 6,
+      defaultBonus: data.rollConfig?.bonus ?? 0,
+      data,
+      healthSummary
+    });
 
     if (!options) return;
 
     const wpAutoSuccesses = await this.#consumeWillpower(data, options.wpSpend);
     const woundMod = options.woundPen ? healthSummary.effectivePenalty : 0;
-    const basePool = first ? Number(first.value ?? 0) + rawValue : rawValue;
-    const pool = Math.max(1, basePool + options.bonus + woundMod);
+    const pool = Math.max(1, Number(first.value ?? 0) + rawValue + options.bonus + woundMod);
 
-    const breakdownParts = first
-      ? [`${first.label} (${Number(first.value ?? 0)})`, `${label} (${rawValue})`]
-      : [`${label} (${rawValue})`];
+    const breakdownParts = [
+      `${first.label} (${Number(first.value ?? 0)})`,
+      `${label} (${rawValue})`
+    ];
     if (options.bonus) breakdownParts.push(`Bônus (${options.bonus})`);
     if (woundMod) breakdownParts.push(`Ferimentos (${woundMod})`);
 
     await this.#executeDicePool({
-      title: first ? `${first.label} + ${label}` : label,
+      title: `${first.label} + ${label}`,
       pool,
       difficulty: options.difficulty,
       specialty: options.specialty,
@@ -845,11 +797,12 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.document.setFlag(MODULE_ID, "data.rollConfig.firstTrait", null);
   }
 
-  static #onChangeTab(event, target) {
+  static async #onChangeTab(event, target) {
+    await this.#pendingBackgrounds;
     const tab = target.dataset.tab;
     if (!tab) return;
     this.#savedScrollTop = 0;
-    this.document.setFlag(MODULE_ID, "data.activeTab", tab);
+    await this.document.setFlag(MODULE_ID, "data.activeTab", tab);
   }
 
   static async #onAttachDiscipline() {
@@ -930,36 +883,9 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const pwr = preparedDisc?.powersByLevel?.[pwrIdx];
     if (!pwr) return;
 
-    await this.#sendTraitCardToChat({
-      headerTitle: discName,
-      subline: `<b>Nível ${pwr.level}:</b> ${foundry.utils.escapeHTML(pwr.name)}`,
-      description: pwr.description,
-      system: pwr.system
-    });
-  }
+    const descText = String(pwr.description || "").trim();
+    const sysText = String(pwr.system || "").trim();
 
-  static async #onSendRitualToChat(event, target) {
-    event.preventDefault();
-    event.stopPropagation();
-
-    const idx = Number(target.dataset.ritualIdx);
-    const data = this.#getMergedData();
-    const ritual = Array.isArray(data.rituals) ? data.rituals[idx] : null;
-    if (!ritual) return;
-
-    const level = Number(ritual.level ?? 1) || 1;
-    const name = String(ritual.name || "Ritual").trim() || "Ritual";
-    await this.#sendTraitCardToChat({
-      headerTitle: "Ritual",
-      subline: `<b>Nível ${level}:</b> ${foundry.utils.escapeHTML(name)}`,
-      description: ritual.description,
-      system: ritual.system
-    });
-  }
-
-  async #sendTraitCardToChat({ headerTitle, subline, description = "", system = "" }) {
-    const descText = String(description || "").trim();
-    const sysText = String(system || "").trim();
     const descHtml = descText
       ? `<div style="margin-top:0.35rem;"><b>Descrição:</b> ${foundry.utils.escapeHTML(descText)}</div>`
       : "";
@@ -971,8 +897,8 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       speaker: ChatMessage.getSpeaker({ actor: this.document }),
       content: `
         <div class="vdo-roll-card">
-          <strong>${foundry.utils.escapeHTML(this.document.name)} — ${foundry.utils.escapeHTML(headerTitle)}</strong>
-          <div style="margin-top:0.15rem;">${subline}</div>
+          <strong>${this.document.name} — ${foundry.utils.escapeHTML(discName)}</strong>
+          <div style="margin-top:0.15rem;"><b>Nível ${pwr.level}:</b> ${foundry.utils.escapeHTML(pwr.name)}</div>
           ${descHtml}
           ${sysHtml}
         </div>
@@ -1236,7 +1162,7 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const list = Array.isArray(data[listKey]) ? [...data[listKey]] : [];
 
     if (listKey === "backgrounds") {
-      list.push({ id: foundry.utils.randomID(), name: "", rating: 0, notes: "" });
+      return this.#saveBackgrounds(rows => rows.push({ id: foundry.utils.randomID(), name: "", rating: 0, notes: "" }));
     } else if (listKey === "combatWeapons") {
       list.push({ id: foundry.utils.randomID(), name: "", category: "Corpo a Corpo", damage: "", conceal: "", notes: "" });
     } else if (listKey === "combatArmors") {
@@ -1246,7 +1172,7 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     } else if (listKey === "specialties") {
       list.push({ id: foundry.utils.randomID(), trait: "", spec: "" });
     } else if (listKey === "rituals") {
-      list.push({ id: foundry.utils.randomID(), name: "", level: 1, description: "", system: "" });
+      list.push({ id: foundry.utils.randomID(), name: "", level: 1 });
     } else {
       list.push({ id: foundry.utils.randomID(), name: "", cost: 1, notes: "" });
     }
@@ -1262,6 +1188,13 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const id = target.dataset.id;
     const idxAttr = target.dataset.index;
     if (!listKey) return;
+    if (listKey === "backgrounds") {
+      return this.#saveBackgrounds(rows => {
+        const index = rows.findIndex(row => row.id === id);
+        if (index < 0) return false;
+        rows.splice(index, 1);
+      });
+    }
     if (listKey === "attachedDisciplines") {
       if (!id || !await foundry.applications.api.DialogV2.confirm({
         window: { title: "Excluir árvore inteira?" },
@@ -1292,6 +1225,7 @@ export class KueiJinSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.document.setFlag(MODULE_ID, `data.${listKey}`, nextList);
   }
 }
+
 
 
 
